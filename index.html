@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JKP Membership System</title>
+<style>
+  :root{
+    --navy:#14304f; --navy-2:#1e4568; --orange:#e8730c; --cream:#fbf8f3;
+    --ink:#1c2b3a; --muted:#63748a; --line:#e2ded6; --ok:#1f6b45; --bad:#a4342a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--navy);margin:0 0 .4rem;line-height:1.2}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+  header.top{background:var(--navy);color:#fff;padding:18px 0}
+  header.top .wrap{padding-bottom:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .mark{width:38px;height:38px;border-radius:10px;background:var(--orange);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-family:Georgia,serif;font-size:17px}
+  .brand{font-family:Georgia,serif;font-size:19px;letter-spacing:.2px}
+  .brand small{display:block;font-family:inherit;font-size:11px;letter-spacing:1.6px;
+    text-transform:uppercase;color:#b9cbdd;font-weight:400}
+  .tabs{margin-left:auto;display:flex;gap:6px;background:rgba(255,255,255,.1);padding:4px;border-radius:999px}
+  .tabs button{background:none;border:0;color:#d8e3ee;padding:8px 18px;border-radius:999px;
+    font-size:14px;cursor:pointer;font-weight:600}
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--navy)}
+  .hero{padding:38px 0 26px}
+  .hero h1{font-size:clamp(26px,4vw,38px);margin-bottom:.5rem}
+  .hero p{max-width:62ch;color:var(--muted);margin:0}
+  .kicker{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700;
+    color:var(--orange);margin-bottom:10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;
+    box-shadow:0 1px 2px rgba(20,48,79,.04),0 12px 30px -18px rgba(20,48,79,.25)}
+  .steps{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+  .step{font-size:12px;font-weight:700;color:var(--muted);padding:6px 12px;border-radius:999px;
+    background:#f1eee8;letter-spacing:.3px}
+  .step.on{background:var(--navy);color:#fff}
+  .step.done{background:#e7f0ea;color:var(--ok)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+  .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px}
+  label span{color:var(--bad)}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d5d0c6;border-radius:9px;
+    font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(232,115,12,.35);border-color:var(--orange)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  fieldset{border:0;padding:0;margin:0 0 18px}
+  legend{font-family:Georgia,serif;color:var(--navy);font-size:16px;margin-bottom:10px;font-weight:700}
+  .check{display:flex;gap:11px;align-items:flex-start;background:#faf8f4;border:1px solid var(--line);
+    border-radius:11px;padding:13px 14px;margin-bottom:11px;font-size:13.5px;line-height:1.5}
+  .check input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--navy)}
+  .btn{appearance:none;border:0;border-radius:10px;padding:12px 22px;font-size:14.5px;font-weight:700;
+    cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--navy);color:#fff}
+  .btn.primary:hover{background:var(--navy-2)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid #cfc9be}
+  .btn.orange{background:var(--orange);color:#fff}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+  .err{background:#fdecea;border:1px solid #f3c4be;color:#8d2b20;border-radius:10px;
+    padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+  .err ul{margin:6px 0 0;padding-left:18px}
+  .note{background:#eef4f9;border:1px solid #cddfec;border-radius:10px;padding:12px 14px;
+    font-size:13px;color:#24435f;margin-bottom:14px}
+  .otpbox{letter-spacing:12px;font-size:26px;text-align:center;font-weight:700;padding:14px}
+  .member-card{background:linear-gradient(145deg,var(--navy),#0d2438);color:#fff;border-radius:16px;
+    padding:26px;position:relative;overflow:hidden}
+  .member-card:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;
+    border-radius:50%;background:rgba(232,115,12,.22)}
+  .member-card .no{font-family:Georgia,serif;font-size:clamp(22px,4vw,30px);letter-spacing:1px;
+    margin:6px 0 16px;position:relative}
+  .member-card .lbl{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#a9c2d6}
+  .member-card .val{font-size:15px;font-weight:600;margin-bottom:12px}
+  .member-card .row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;position:relative}
+  .pill{display:inline-block;background:#e7f0ea;color:var(--ok);border-radius:999px;
+    padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .pill.warn{background:#fdf0e2;color:#a35a08}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+  .stat b{display:block;font-family:Georgia,serif;font-size:26px;color:var(--navy);line-height:1.1}
+  .stat span{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .bar{height:10px;background:#ece7de;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .bar i{display:block;height:100%;background:var(--orange);border-radius:999px;transition:width .4s}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+  tbody tr:hover{background:#faf8f4}
+  .scroll{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .hidden{display:none !important}
+  footer{margin-top:34px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  .creds{font-size:12.5px;color:var(--muted);background:#faf8f4;border:1px dashed #d8d2c6;
+    border-radius:10px;padding:11px 13px;margin-top:14px;line-height:1.7}
+  .creds code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--navy)}
+  @media(max-width:760px){.grid,.grid.three,.cols,.member-card .row{grid-template-columns:1fr}
+    .tabs{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="mark">JK</div>
+    <div class="brand">Jadili Kenya Party<small>Membership System</small></div>
+    <div class="tabs" role="tablist">
+      <button id="tabJoin" role="tab" aria-selected="true" onclick="showTab('join')">Become a Member</button>
+      <button id="tabStaff" role="tab" aria-selected="false" onclick="showTab('staff')">Party Staff</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= PUBLIC: JOIN ================= -->
+  <section id="viewJoin">
+    <div class="hero">
+      <div class="kicker">Form PPM1 &middot; Regulation 5(1)</div>
+      <h1>Register as a member of Jadili Kenya Party</h1>
+      <p>Tujadiliane tupate kuendelea. Your details are collected only for party membership and
+        electoral purposes, are verified by SMS, and are never shared with third parties.</p>
+    </div>
+
+    <div class="card">
+      <div class="steps">
+        <div class="step on" id="s1">1. Your details</div>
+        <div class="step" id="s2">2. Consent and declaration</div>
+        <div class="step" id="s3">3. Verify by SMS</div>
+        <div class="step" id="s4">4. Membership card</div>
+      </div>
+
+      <div id="joinErr"></div>
+
+      <!-- STEP 1 -->
+      <form id="form1" onsubmit="submitDetails(event)">
+        <fieldset>
+          <legend>Member details</legend>
+          <div class="grid">
+            <div><label>Full name <span>*</span></label>
+              <input name="full_name" required placeholder="As it appears on your ID"></div>
+            <div><label>ID / Passport number <span>*</span></label>
+              <input name="id_number" required inputmode="numeric" pattern="\d{7,8}"
+                placeholder="7 or 8 digits"></div>
+            <div><label>Date of birth <span>*</span></label>
+              <input name="dob" type="date" required></div>
+            <div><label>Mobile number <span>*</span></label>
+              <input name="mobile" required inputmode="tel" placeholder="0712 345 678">
+              <div class="hint">We send your verification code to this number.</div></div>
+            <div><label>Email address</label>
+              <input name="email" type="email" placeholder="Optional"></div>
+            <div><label>Sex <span>*</span></label>
+              <select name="sex" required>
+                <option value="">Please select</option>
+                <option>Female</option><option>Male</option><option>Other</option>
+              </select></div>
+            <div><label>Ethnicity <span>*</span></label>
+              <input name="ethnicity" required placeholder="As per PPM1"></div>
+            <div><label>Religion <span>*</span></label>
+              <select name="religion" required>
+                <option value="">Please select</option>
+                <option>Christianity</option><option>Islam</option>
+                <option>Traditional African religions</option><option>Hinduism</option>
+                <option>Sikhism</option><option>Baháʼí Faith</option><option>Buddhism</option>
+                <option>Judaism</option><option>No religion / Atheism / Agnosticism</option>
+                <option>Other</option>
+              </select></div>
+            <div><label>Person with disability</label>
+              <select name="pwd" id="pwdSel" onchange="togglePwd()">
+                <option value="No">No</option><option value="Yes">Yes</option>
+              </select></div>
+            <div id="ncpwdWrap" class="hidden"><label>NCPWD number</label>
+              <input name="ncpwd_number" placeholder="If yes, indicate NCPWD number"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Voter registration and recruiter</legend>
+          <div class="grid three">
+            <div><label>County <span>*</span></label>
+              <select name="county" id="countySel" required></select></div>
+            <div><label>Constituency <span>*</span></label>
+              <input name="constituency" required placeholder="e.g. Mbeere North"></div>
+            <div><label>Ward <span>*</span></label>
+              <input name="ward" required placeholder="e.g. Siakago"></div>
+          </div>
+          <div class="grid" style="margin-top:14px">
+            <div><label>Postal address <span>*</span></label>
+              <input name="postal_address" required placeholder="P.O. Box 10, Siakago"></div>
+            <div><label>Enlisting date <span>*</span></label>
+              <input name="enlisting_date" type="date" id="enlistDate" required></div>
+            <div><label>Recruiting person <span>*</span></label>
+              <input name="recruiter_name" required placeholder="Name of the person recruiting you"></div>
+            <div><label>Recruiter mobile</label>
+              <input name="recruiter_phone" inputmode="tel" placeholder="07xx xxx xxx"></div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">Continue to consent</button>
+        </div>
+      </form>
+
+      <!-- STEP 2 -->
+      <form id="form2" class="hidden" onsubmit="submitConsent(event)">
+        <fieldset>
+          <legend>Consent and declaration</legend>
+          <div class="note"><strong>Privacy notice.</strong> Jadili Kenya Party processes the
+            information above to register you as a member, maintain the party membership register,
+            and contact you about party activities. This includes sensitive data (ethnicity,
+            religion, disability status), collected under the Data Protection Act, 2019. You may
+            access, correct or ask us to delete your data by writing to
+            secretariat@jadilikenyaparty.com. Records are kept as required by the Political
+            Parties Act (Cap. 7D).</div>
+
+          <label class="check"><input type="checkbox" name="declaration" id="decl">
+            <span>I, the undersigned, affirm, declare and confirm that I am <strong>not</strong> a
+              registered member of any other registered political party in Kenya. <span>*</span></span></label>
+
+          <label class="check"><input type="checkbox" name="consent" id="cons">
+            <span>I consent to Jadili Kenya Party collecting and processing my personal data,
+              including sensitive data, for membership and electoral purposes, and I have read the
+              privacy notice above. <span>*</span></span></label>
+
+          <div class="hint" id="consentVersion">Consent record version v1.0 (14 Dec 2026)</div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn ghost" type="button" onclick="backToStep1()">Back</button>
+          <button class="btn primary" type="submit">Send my verification code</button>
+        </div>
+      </form>
+
+      <!-- STEP 3 -->
+      <form id="form3" class="hidden" onsubmit="submitOtp(event)">
+        <fieldset>
+          <legend>Verify your mobile number</legend>
+          <p id="otpMsg" style="color:var(--muted);font-size:14px;margin:0 0 12px"></p>
+          <div id="demoCodeBox" class="note hidden"></div>
+          <div class="grid">
+            <div class="full"><label>6-digit code <span>*</span></label>
+              <input name="code" id="otpInput" class="otpbox" inputmode="numeric" maxlength="6"
+                pattern="\d{6}" placeholder="000000" required></div>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary" type="submit">Verify and issue my membership</button>
+        </div>
+      </form>
+
+      <!-- STEP 4 -->
+      <div id="form4" class="hidden">
+        <div class="member-card">
+          <div class="lbl">Party membership number</div>
+          <div class="no" id="cardNo">JKP/EMB/00001</div>
+          <div class="row">
+            <div><div class="lbl">Member</div><div class="val" id="cardName"></div></div>
+            <div><div class="lbl">Status</div><div class="val"><span class="pill">Verified</span></div></div>
+            <div><div class="lbl">County</div><div class="val" id="cardCounty"></div></div>
+            <div><div class="lbl">Constituency / Ward</div><div class="val" id="cardWard"></div></div>
+            <div><div class="lbl">Enlisted</div><div class="val" id="cardDate"></div></div>
+            <div><div class="lbl">Recruited by</div><div class="val" id="cardRecruiter"></div></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="window.print()">Print or save my card</button>
+          <button class="btn ghost" onclick="resetJoin()">Register another member</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STAFF ================= -->
+  <section id="viewStaff" class="hidden">
+    <div class="hero">
+      <div class="kicker">Restricted</div>
+      <h1>Party staff and county officers</h1>
+      <p>Sign in to see the members you are allowed to see. County officers see only their county;
+        recruiters see only their own recruits; the national admin sees all counties.</p>
+    </div>
+
+    <div class="card" id="loginCard">
+      <div id="loginErr"></div>
+      <form onsubmit="staffLogin(event)">
+        <div class="grid">
+          <div><label>Mobile number <span>*</span></label>
+            <input name="phone" required placeholder="0700 000 001"></div>
+          <div><label>PIN <span>*</span></label>
+            <input name="pin" required type="password" inputmode="numeric" placeholder="4 digits"></div>
+        </div>
+        <div class="actions"><button class="btn primary" type="submit">Sign in</button></div>
+      </form>
+      <div class="creds"><strong>Demo accounts</strong><br>
+        National admin: <code>0700000001</code> PIN <code>1234</code><br>
+        Embu county officer: <code>0700000002</code> PIN <code>5678</code><br>
+        Recruiter: <code>0700000003</code> PIN <code>4321</code></div>
+    </div>
+
+    <div id="dash" class="hidden">
+      <div class="actions" style="margin:0 0 16px">
+        <span class="pill" id="scopePill"></span>
+        <button class="btn ghost" onclick="staffLogout()">Sign out</button>
+        <button class="btn primary" id="csvBtn" onclick="downloadCsv()">Download register (CSV)</button>
+      </div>
+
+      <div class="stats" id="statRow"></div>
+
+      <div class="card" style="margin-bottom:18px">
+        <h3>Verification report</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 4px" id="compTest"></p>
+        <div class="bar"><i id="compBar" style="width:0%"></i></div>
+        <p style="font-size:13px;color:var(--muted);margin:0" id="compNote"></p>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h3>Members by county</h3>
+          <div class="scroll" style="max-height:340px">
+            <table><thead><tr><th>County</th><th>Verified</th><th>Pending</th></tr></thead>
+              <tbody id="countyRows"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Register</h3>
+          <div class="scroll">
+            <table><thead><tr><th>Membership no.</th><th>Name</th><th>County</th><th>Status</th></tr></thead>
+              <tbody id="memberRows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Standalone JKP membership system. It does not change jadilikenyaparty.com. Membership data is
+    stored in the party register with a timestamped consent record for every member.
+  </footer>
+</div>
+
+<script>
+const ENDPOINTS = [
+  'https://solas-fda8a409.base44.app/functions/jkpMembership',
+  'https://api.base44.app/api/apps/6a872ce7d269aa1bfda8a409/functions/jkpMembership'
+];
+const COUNTIES = ["Mombasa","Kwale","Kilifi","Tana River","Lamu","Taita-Taveta","Garissa","Wajir",
+"Mandera","Marsabit","Isiolo","Meru","Tharaka-Nithi","Embu","Kitui","Machakos","Makueni","Nyandarua",
+"Nyeri","Kirinyaga","Murang'a","Kiambu","Turkana","West Pokot","Samburu","Trans Nzoia","Uasin Gishu",
+"Elgeyo-Marakwet","Nandi","Baringo","Laikipia","Nakuru","Narok","Kajiado","Kericho","Bomet","Kakamega",
+"Vihiga","Bungoma","Busia","Siaya","Kisumu","Homa Bay","Migori","Kisii","Nyamira","Nairobi City"];
+
+let state = { token: null, user: null, ref: null, code: null };
+
+async function api(action, payload) {
+  let lastErr;
+  for (const url of ENDPOINTS) {
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+      });
+      const data = await r.json().catch(function () { return { ok: false, errors: ['Bad response'] }; });
+      return data;
+    } catch (e) { lastErr = e; }
+  }
+  return { ok: false, errors: ['Could not reach the membership service. ' + (lastErr ? lastErr.message : '')] };
+}
+
+function showTab(which) {
+  const join = which === 'join';
+  document.getElementById('viewJoin').classList.toggle('hidden', !join);
+  document.getElementById('viewStaff').classList.toggle('hidden', join);
+  document.getElementById('tabJoin').setAttribute('aria-selected', String(join));
+  document.getElementById('tabStaff').setAttribute('aria-selected', String(!join));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showErr(where, data) {
+  const box = document.getElementById(where);
+  if (!data || data.ok) { box.innerHTML = ''; return; }
+  const list = (data.errors || ['Something went wrong']).map(function (e) {
+    return '<li>' + e + '</li>';
+  }).join('');
+  box.innerHTML = '<div class="err"><strong>Please check the following</strong><ul>' + list + '</ul></div>';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function setStep(n) {
+  [1, 2, 3, 4].forEach(function (i) {
+    const el = document.getElementById('s' + i);
+    el.className = 'step' + (i === n ? ' on' : i < n ? ' done' : '');
+  });
+}
+
+function togglePwd() {
+  const yes = document.getElementById('pwdSel').value === 'Yes';
+  document.getElementById('ncpwdWrap').classList.toggle('hidden', !yes);
+}
+
+let details = {};
+function submitDetails(ev) {
+  ev.preventDefault();
+  const f = ev.target;
+  details = {};
+  new FormData(f).forEach(function (v, k) { details[k] = v; });
+  showErr('joinErr', null);
+  document.getElementById('form1').classList.add('hidden');
+  document.getElementById('form2').classList.remove('hidden');
+  setStep(2);
+}
+
+function backToStep1() {
+  document.getElementById('form2').classList.add('hidden');
+  document.getElementById('form1').classList.remove('hidden');
+  setStep(1);
+}
+
+async function submitConsent(ev) {
+  ev.preventDefault();
+  if (!document.getElementById('decl').checked || !document.getElementById('cons').checked) {
+    showErr('joinErr', { errors: ['Tick both the declaration and the consent box to continue.'] });
+    return;
+  }
+  details.declaration = true;
+  details.consent = true;
+  details.channel = 'web';
+  const res = await api('register', { data: details });
+  if (!res.ok) { showErr('joinErr', res); return; }
+
+  state.ref = res.ref;
+  state.code = res.demo_code;
+  document.getElementById('form2').classList.add('hidden');
+  document.getElementById('form3').classList.remove('hidden');
+  setStep(3);
+  document.getElementById('otpMsg').textContent =
+    'We sent a 6-digit code to ' + res.mobile + '. It expires in 10 minutes.';
+  const box = document.getElementById('demoCodeBox');
+  if (res.demo_code) {
+    box.classList.remove('hidden');
+    box.innerHTML = '<strong>Demo mode.</strong> No SMS gateway is connected yet, so your code is ' +
+      '<strong style="letter-spacing:3px">' + res.demo_code + '</strong>. In production this arrives by SMS only.';
+  }
+  document.getElementById('otpInput').focus();
+}
+
+async function submitOtp(ev) {
+  ev.preventDefault();
+  const code = new FormData(ev.target).get('code');
+  const res = await api('verify', { ref: state.ref, code: code });
+  if (!res.ok) { showErr('joinErr', res); return; }
+  showErr('joinErr', null);
+  document.getElementById('form3').classList.add('hidden');
+  document.getElementById('form4').classList.remove('hidden');
+  setStep(4);
+  document.getElementById('cardNo').textContent = res.membership_no;
+  document.getElementById('cardName').textContent = res.member.full_name;
+  document.getElementById('cardCounty').textContent = res.member.county;
+  document.getElementById('cardWard').textContent =
+    res.member.constituency + ' / ' + res.member.ward;
+  document.getElementById('cardDate').textContent = res.member.enlisting_date;
+  document.getElementById('cardRecruiter').textContent = res.member.recruiter_name;
+}
+
+function resetJoin() {
+  details = {}; state.ref = null;
+  document.getElementById('form1').reset();
+  document.getElementById('form4').classList.add('hidden');
+  document.getElementById('form1').classList.remove('hidden');
+  document.getElementById('enlistDate').value = new Date().toISOString().slice(0, 10);
+  setStep(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function staffLogin(ev) {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const res = await api('login', { phone: f.get('phone'), pin: f.get('pin') });
+  if (!res.ok) { showErr('loginErr', res); return; }
+  showErr('loginErr', null);
+  state.token = res.token; state.user = res.user;
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+  loadDash();
+}
+
+function staffLogout() {
+  state.token = null; state.user = null;
+  document.getElementById('dash').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+}
+
+async function loadDash() {
+  const rep = await api('report', { token: state.token });
+  const mem = await api('members', { token: state.token });
+  if (!rep.ok || !mem.ok) { showErr('loginErr', rep.ok ? mem : rep); return; }
+
+  document.getElementById('scopePill').textContent =
+    state.user.name + '  |  ' + mem.scope;
+
+  const t = rep.totals;
+  const stats = [
+    [t.verified, 'Verified members'],
+    [t.pending, 'Awaiting SMS code'],
+    [t.counties_reached, 'Counties reached'],
+    [t.duplicates, 'Duplicate IDs'],
+    [t.consent_coverage + '%', 'Consent on file']
+  ];
+  document.getElementById('statRow').innerHTML = stats.map(function (s) {
+    return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>';
+  }).join('');
+
+  const c = rep.compliance;
+  document.getElementById('compTest').textContent = c.test;
+  document.getElementById('compBar').style.width =
+    Math.min(100, Math.round((c.counties_at_1000 / c.counties_needed) * 100)) + '%';
+  document.getElementById('compNote').textContent =
+    c.counties_at_1000 + ' of ' + c.counties_needed + ' counties have reached 1,000 verified members. ' +
+    (c.passed ? 'The threshold is met.' : 'Not yet met.');
+
+  document.getElementById('countyRows').innerHTML = rep.perCounty
+    .filter(function (r) { return r.verified > 0 || r.pending > 0; })
+    .map(function (r) {
+      return '<tr><td>' + r.county + '</td><td>' + r.verified + '</td><td>' + r.pending + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" style="color:var(--muted)">No members yet</td></tr>';
+
+  document.getElementById('memberRows').innerHTML = mem.members.map(function (m) {
+    const pill = m.status === 'verified'
+      ? '<span class="pill">Verified</span>'
+      : '<span class="pill warn">Pending</span>';
+    const dup = m.duplicate ? ' <span class="pill warn">Duplicate</span>' : '';
+    return '<tr><td>' + (m.membership_no || '&middot;') + '</td><td>' + m.full_name + '</td><td>' +
+      m.county + '</td><td>' + pill + dup + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" style="color:var(--muted)">No members yet</td></tr>';
+
+  document.getElementById('csvBtn').style.display =
+    state.user.role === 'national_admin' ? 'inline-block' : 'none';
+}
+
+async function downloadCsv() {
+  const r = await fetch(ENDPOINTS[0], {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'export', token: state.token })
+  });
+  const text = await r.text();
+  const blob = new Blob([text], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'jkp-membership-register.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('countySel').innerHTML = '<option value="">Please select</option>' +
+  COUNTIES.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+document.getElementById('enlistDate').value = new Date().toISOString().slice(0, 10);
+</script>
+</body>
+</html>
